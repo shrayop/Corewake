@@ -142,6 +142,7 @@ test('movement replays unacknowledged inputs and interpolates remote pilots and 
  const b=state();b.frame=8;b.actors[0].ack=3;b.actors[0].y=463;b.actors[1].y=414
  b.shots=[{key:1,x:1250,y:460,a:0}]
  const next=unpack(b,1,false)
+ assert.equal(next.lobby,false)
  interpolate(next)
  assert.equal(next.p.x,x);assert.ok(Math.abs(next.p.y-476)<1e-6)
  assert.ok(next.d.y>414&&next.d.y<450)

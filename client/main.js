@@ -21,7 +21,7 @@ function resize(){
 }
 function enter(g){
  game=g;shown=false;release();input.prev=null
- el('#stage').classList.toggle('home',game.lobby)
+ el('#stage').classList.toggle('home',game.lobby===true)
  modal.close();resize();initHUD(game)
 }
 function home(id=game.p.id,map=game.map){

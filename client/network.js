@@ -18,7 +18,7 @@ export function unpack(state,uid,first){
  for(const p of actors)p.h=heroes[p.id]
  const self=actors.find(p=>p.uid===uid),p=self||actors[0]
  const [d,...extra]=actors.filter(q=>q!==p)
- const g={...state,p:{...p},d:{...d},extra:extra.map(q=>({...q})),online:true,spectator:!self,
+ const g={...state,lobby:false,p:{...p},d:{...d},extra:extra.map(q=>({...q})),online:true,spectator:!self,
   blocks:maps[state.map].layout.concat(state.objects.filter(o=>o.box).map(o=>o.box))}
  const offsetMs=performance.now()-state.frame*1000/Hz
  if(first){sequence=0;pending=[];buffer=[];clockOffset=offsetMs}
