@@ -1,5 +1,5 @@
 import {create,player,control,beginTick} from '../shared/simulation.js'
-import {formations,roundTicks,customRules,diamondR,Hz,netHz} from '../shared/config.js'
+import {crystalLife,award,scores,formations,roundTicks,customRules,diamondR,Hz,netHz} from '../shared/config.js'
 import {dist,angle,move,segment} from '../shared/physics.js'
 import {bullets} from '../shared/combat.js'
 import {objects} from '../shared/characters.js'
@@ -7,10 +7,11 @@ import {pursue} from '../shared/rival.js'
 
 export function round(r){
  const g=create(0,false,r.map),layout=formations[r.map]
+ const life=crystalLife(Math.max(...[0,1].map(t=>r.seats.filter(s=>s.team===t).length)))
  g.count=roundTicks;g.gems=[]
  const rosters=layout.map(({starts,crystals},team)=>{
   for(const [x,y] of crystals.slice(0,r.crystals))
-   g.gems.push({x,y,team,r:diamondR,hp:customRules.life,max:customRules.life,gem:true,flash:0})
+   g.gems.push({x,y,team,r:diamondR,hp:life,max:life,gem:true,flash:0})
   return r.seats.filter(s=>s.team===team).map((s,j)=>{
    s.input={x:800,y:450,seq:0};s.last=0
    return {...player(s.id,...starts[j],team),uid:s.uid,name:s.name,bot:s.bot}
@@ -18,7 +19,7 @@ export function round(r){
  })
  g.p=rosters[0].shift();g.d=rosters[1].shift();g.extra=rosters.flat()
  g.actors=[g.p,g.d,...g.extra];g.frame=0;g.serial=0
- r.game=g;r.round++
+ r.game=g;r.roundNumber++
 }
 function botMove(g,p,dt){
  if(p.stun)return
@@ -63,8 +64,9 @@ export function advanceRoom(r){
   const lost=[0,1].map(t=>!g.actors.some(p=>p.hp&&p.team===t)||!g.gems.some(q=>q.hp&&q.team===t))
   if(lost.some(Boolean)){
    g.end=lost.every(Boolean)?'Draw':lost[0]?'Coral wins':'Cyan wins'
-   if(g.end!=='Draw')r.score[+lost[0]]++
-   g.rest=Hz*2
+   const done=award(r,g.end==='Draw'?null:+lost[0],g)
+   g.phase=done?'seriesEnd':'roundEnd'
+   g.rest=done?1:Hz*3
   }
  }
  for(const s of r.seats)if(s.input)s.input.one=s.input.two=false
@@ -73,11 +75,11 @@ export function advanceRoom(r){
 }
 export function snapshot(r){
  const g=r.game
- const state={map:g.map,round:r.round,score:r.score,frame:g.frame,count:g.count,time:g.time,
+ const state={map:g.map,round:r.roundNumber,score:scores(r),target:r.roundsToWin,frame:g.frame,count:g.count,time:g.time,
   outcome:g.end,events:g.events,gems:g.gems,
   actors:g.actors.map(({h,struck,path,replan,...p})=>p),
   objects:g.objects.map(({owner,...o})=>({...o,source:owner.uid})),
   shots:g.shots.map(s=>({key:s.key??=++g.serial,x:s.x,y:s.y,a:s.a,r:s.r,owner:{team:s.owner.team}}))}
  g.events=[]
- return JSON.stringify({state})
+ return JSON.stringify({state,event:g.phase==='roundEnd'?'roundEnd':undefined})
 }

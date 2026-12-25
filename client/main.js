@@ -1,3 +1,4 @@
+import {startSeries,scores,award} from '../shared/config.js'
 import {predict,interpolate} from './network.js'
 import {initTabs,pilotSheet,fadePilot} from './interface.js'
 import {initHUD,damageTags,refreshCaps,updateHUD,denied} from './hud.js'
@@ -51,14 +52,29 @@ maps.forEach((m,j)=>{
 })
 el('#next').onclick=()=>choose(undefined,(game.map+1)%maps.length)
 el('#back').onclick=()=>choose(undefined,(game.map+maps.length-1)%maps.length)
-function play(bot){unlock();enter(bot?challenge(game.p.id,game.map,prefs.level??1,prefs.total??1):create(game.p.id,false,game.map))}
+function play(bot,series){
+ unlock()
+ if(!bot)return enter(create(game.p.id,false,game.map))
+ if(!series){series={};startSeries(series,prefs.best??1)}
+ const g=challenge(game.p.id,game.map,prefs.level??1,prefs.total??1)
+ enter(Object.assign(g,{series,round:++series.roundNumber,target:series.roundsToWin,score:scores(series)}))
+}
+function aiRound(g){
+ const winner=['Core shattered','Duel won'].includes(g.end)?0:1
+ const done=award(g.series,winner,g)
+ g.score=scores(g.series)
+ if(!done){
+  g.outcome=winner?'Coral wins':'Cyan wins'
+  g.end=null;g.rest=Hz*3
+ }
+}
 el('#fight').onclick=()=>setup(game,()=>play(true))
 el('#practice').onclick=()=>play(false)
 initTabs()
 el('#invite').onclick=()=>invite(game,(g,first)=>{
  if(first)enter(g)
  game=g;damageTags(game);impact(game)
-},home)
+},(id,map,inRoom)=>inRoom?enter(create(id,true,map)):home(id,map))
 function menu(){
  const online=partyState.room
  if(game.end){
@@ -126,9 +142,10 @@ function frame(now){
  input.ping=partyState.ping
  while(acc>=1/Hz){
   if(game.lobby)game.time+=1/Hz
+  else if(game.rest){if(!modal.open&&!--game.rest)play(true,game.series)}
   else if(!game.end){
    if(partyState.room)predict(game,input,transmit)
-   else if(!modal.open){input.prev={x:game.p.x,y:game.p.y};step(game,input);damageTags(game);impact(game)}
+   else if(!modal.open){input.prev={x:game.p.x,y:game.p.y};step(game,input);if(game.series&&game.end)aiRound(game);damageTags(game);impact(game)}
   }
   input.tap=input.one=input.two=false;acc-=1/Hz
  }

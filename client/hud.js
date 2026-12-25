@@ -30,7 +30,7 @@ export function initHUD(g){
  '<div id="callout"></div><div id="dock">'+shell(false)+
  '<div id="life"><div><i></i><b></b></div><output><strong></strong>/'+p.h.hp+'</output></div><div id="actions">'+
  [weapons[p.id],p.h.a,p.h.b].map((name,j)=>'<div class="slot" aria-label="'+name+'"><div class="symbol">'+combatGlyph(p.id,j)+'<time></time></div><kbd>'+keycap(j,true)+'</kbd><div class="reset"><b></b></div></div>').join('')+'</div></div>'
- if(g.online){
+ if(g.online||g.series){
   el('#strip').classList.add('teamscore')
   el('#strip small').textContent='R'+g.round+'  ·  '+g.score.join(' – ')
   pips=[...ui.querySelectorAll('.side')].map((node,t)=>{
@@ -105,13 +105,16 @@ export function updateHUD(g,dt){
    }
   }
  }
- if(g.online){
+ if(g.online||g.series){
   const viewing=g.spectator||!p.hp
   el('#dock').hidden=viewing
   watch.hidden=!viewing||!!g.outcome
   write(watch,g.spectator?'SPECTATING':'ELIMINATED  •  SPECTATING')
   score.hidden=!g.outcome
-  if(g.outcome)write(score,g.outcome+'   ·   '+g.score.join(' – '))
+  if(g.outcome){
+   write(el('#strip small'),'R'+g.round+'  ·  '+g.score.join(' – '))
+   write(score,'Round '+g.round+' — '+g.outcome+'   ·   '+g.score.join(' – ')+'   ·   First to '+g.target)
+  }
  }
  const times=[p.fire,p.c1,p.c2],durations=[h.rate,h.cd,h.cd2]
  for(let j=0;j<3;j++){

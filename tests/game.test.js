@@ -28,8 +28,8 @@ test('all abilities activate and expire',()=>{
 })
 test('shots stop at cover and damage unobstructed dummy',()=>{
  const g=create(3,false);g.p.x=480;g.d.x=680
- tick(g,30,{fire:true});assert.equal(g.d.hp,155)
- g.p.x=730;g.d.x=920;tick(g,30,{fire:true});assert.ok(g.d.hp<155)
+ tick(g,30,{fire:true});assert.equal(g.d.hp,g.d.h.hp)
+ g.p.x=730;g.d.x=920;tick(g,30,{fire:true});assert.ok(g.d.hp<g.d.h.hp)
 })
 test('destroying the enemy core wins',()=>{
  const g=create(0,false)
@@ -41,7 +41,7 @@ test('destroying the enemy core wins',()=>{
 test('parry returns incoming projectile',()=>{
  const g=create(1,false);g.p.x=820;g.d.a=Math.PI
  fire(g,g.d);tick(g,1,{two:true});tick(g,20)
- assert.equal(g.p.hp,110);assert.equal(g.d.hp,136)
+ assert.equal(g.p.hp,g.p.h.hp);assert.equal(g.d.hp,g.d.h.hp-g.d.h.dmg)
 })
 test('bomb damages the exposed core',()=>{
  const g=create(4,false);g.p.x=1150
@@ -70,7 +70,7 @@ import {maps} from '../shared/config.js'
 test('rival finds a firing lane on every map',()=>{
  for(let map=0;map<3;map++){
   const g=create(0,false,map);g.bot=true;tick(g,600)
-  assert.ok(g.p.hp<175||g.gems[0].hp<450,'Unreachable on '+maps[map].name)
+  assert.ok(g.p.hp<g.p.h.hp||g.gems[0].hp<450,'Unreachable on '+maps[map].name)
  }
 })
 import {duel} from '../shared/simulation.js'

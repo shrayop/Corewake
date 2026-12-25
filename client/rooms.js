@@ -113,14 +113,24 @@ export function invite(game,receive,refresh){
     return receive(unpack(m.state,partyState.uid,first),first)
    }
    const me=m.seats.find(q=>q.uid===m.uid)
-   if(activeRound||!partyState.room){
-    refresh(me.id,m.map)
-    if(activeRound&&m.result)verdict(m.result.title===names[me.team]+' wins',me.team<0)
-   }
+   const finished=m.event==='seriesEnd'&&activeRound
+   if(activeRound||!partyState.room)refresh(me.id,m.map,true)
    modal.oncancel=null;activeRound=0;Object.assign(partyState,m)
    drawRoom(m,refresh)
+   if(finished)seriesPanel(m,me)
   }
  }
  el('#make').onclick=()=>connect(true);el('#join').onclick=()=>connect(false)
 }
 setInterval(()=>{if(partyState.room)transmit({ping:Date.now()})},3000)
+function seriesPanel(m,me){
+ const {title,history,score}=m.result
+ const won=title===names[me.team]+' wins',neutral=me.team<0||title==='Team disconnected'
+ verdict(won,neutral)
+ panel(neutral?title:won?'Match victory':'Match defeat',
+  '<h2>Cyan '+score.join(' — ')+' Coral</h2>'+
+  history.map(q=>'<div class="row"><b>Round '+q.round+'</b><span>'+(names[q.winner]||'Draw')+'</span><small>'+q.seconds+'s · '+q.crystals+' crystals broken</small></div>').join('')+
+  '<nav><button id="returnRoom">Return to room</button>'+(me.team<0?'':'<button class="primary" id="rematch">Rematch</button>')+'</nav>')
+ el('#returnRoom').onclick=()=>modal.close()
+ if(me.team>=0)el('#rematch').onclick=()=>{transmit({ready:true});modal.close()}
+}
