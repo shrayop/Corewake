@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Corewake</title>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="hud.css"><link rel="stylesheet" href="rooms.css">
+<body>
+<main id="stage" class="home">
+<canvas id="scenery"></canvas>
+<header><strong><svg viewBox="0 0 52 40" width="2em" height="1.5em"><path fill="currentColor" d="M0 4h12l14 22L40 4h12L26 40zM16 4h20L26 19z"/></svg>COREWAKE</strong>
+<nav><button id="learn">How to play</button><button id="invite">Custom match</button><button id="settings">Settings</button></nav></header>
+<aside><div id="role"></div><h1 id="pilot"></h1><div id="summary"></div><div id="guide"></div></aside>
+<div id="deck"><div class="row">Choose pilot <span></span></div><div id="roster"></div></div>
+<section id="arena"><div class="row"><small>Arena</small><div id="dots"></div></div>
+<div class="mapframe"><canvas id="field"></canvas></div>
+<div class="row"><button id="back" aria-label="Previous map">‹</button><h2 id="mapName"></h2><button id="next" aria-label="Next map">›</button></div>
+<div id="feature"></div></section>
+<footer><b id="objective">Core duel</b><p id="hint">Eliminate all rivals or break the enemy core.</p>
+<nav id="modes"><button class="primary" id="fight">Fight AI rival</button><button id="practice">Solo practice</button></nav>
+</footer>
+<div id="combat"></div></main>
+<div id="custom" hidden></div><dialog><div class="row"><h2></h2><button id="close" aria-label="Close">✕</button></div><article></article></dialog>
+<script type="module" src="./main.js"></script></body></html>
