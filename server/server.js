@@ -1,18 +1,30 @@
 import {networkInterfaces} from 'node:os'
 import {createServer} from 'node:http'
-import {readFileSync} from 'node:fs'
+import {resolve,dirname,extname} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {readFileSync,readdirSync,existsSync} from 'node:fs'
 import {WebSocketServer} from 'ws'
 import {Hz,customRules} from '../shared/config.js'
 import {rooms,send,command,detach,finishRound} from './rooms.js'
 import {advanceRoom,snapshot} from './match.js'
 process.on('uncaughtExceptionMonitor',(err,source)=>console.error(source,err))
 process.on('unhandledRejection',err=>console.error('Unhandled rejection',err))
-const html=readFileSync(new URL('../Corewake.html',import.meta.url))
+const staticDir=resolve(dirname(fileURLToPath(import.meta.url)),'../dist')
+const index=resolve(staticDir,'index.html')
+console.log('Static directory:',staticDir,'| index.html exists:',existsSync(index))
+if(!existsSync(index))throw Error('Missing '+index+' — run npm run build before npm start')
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'}
+const assets=new Map()
+for(const name of ['index.html','main.js','game.css',...readdirSync(resolve(staticDir,'fonts')).map(f=>'fonts/'+f)]){
+ const type=types[extname(name)]
+ if(type)assets.set('/'+name,{type,data:readFileSync(resolve(staticDir,name))})
+}
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0]
  if(path==='/health')return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({ok:true}))
- if(path!=='/')return res.writeHead(404).end()
- res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}).end(html)
+ const asset=assets.get(path==='/'?'/index.html':path)
+ if(!asset)return res.writeHead(404).end()
+ res.writeHead(200,{'Content-Type':asset.type,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'}).end(asset.data)
 })
 function sameOrigin({origin,req}){
  const host=req.headers.host
